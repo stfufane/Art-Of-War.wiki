@@ -39,3 +39,47 @@ sh my-game.sh --headless # headless option is important so the game knows it nee
 You should see your game server starting and waiting, it means everything is running smoothly so far, great :) You can try to debug your client and see if it connects correctly. Just change `localhost` to your server IP, and the port should be in the range you authorized when setting up the server.
 
 If it does not work at this point, you'll probably have to fiddle with the network rules, it's no fun and I'm no expert in that field, sorry 😬 
+
+## Auto-deploy the game from github webhooks
+
+I have a quite poor internet connection, living in the countryside, and upload is really terrible, so I thought it would be nice to use the power of github webhooks to automatically deploy my game server and not rely on export/upload every time. So I created a webhook : 
+
+![image](https://github.com/stfufane/Art-Of-War/assets/20049886/572f9960-cb0b-452e-a909-092374e6a403)
+
+And server side, I setup [Deno](https://deno.com/) and added a script in `/home/ubuntu/Deno` with [this code](https://gist.github.com/stfufane/de67664b28f3a4a39a1366e97ff8924d) and a `.env` file with this content : 
+
+```.env
+GITHUB_WEBHOOK_SECRET=verytopsecretstuff
+PORT=1234
+```
+
+I then created a service `webhook.service` in `/etc/systemd/system` with these settings 
+
+```ini
+[Unit]
+Description=Github Webhook Server
+After=network.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/Deno
+ExecStart=/home/ubuntu/.deno/bin/deno run -A /home/ubuntu/Deno/webhook.ts
+
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
+```
+
+I then activated it : 
+
+```bash
+sudo chmod 664 webhook.service
+sudo systemctl daemon-reload
+sudo systemctl enable webhook.service
+sudo systemctl start webhook
+# Check that it started
+sudo systemctl status webhook
+```
+
+Now every time I push on github, the server will catch it and do something. Now let's see what we can do with that !
