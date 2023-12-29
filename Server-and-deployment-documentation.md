@@ -25,6 +25,7 @@ First, if you never exported your game, you need to download the export template
 To add a new configuration, click the `Add...` button at the top and select `Linux/X11`. In the first tab, I chose `Embed PCK` to have just one file and left the other options to their default value. In the Resources tab, you need to choose the `Export as dedicated server` export mode so it will only export the bare minimum to run the game in headless mode.
 
 All done, you can export the project. Export as a zip instead of x86_64, the compression is quite effective for the size of the export.
+
 ![image](https://github.com/stfufane/Art-Of-War/assets/20049886/d622858a-3c8f-4adf-a343-e7ae41188557)
 
 Now you're ready to send your game to the server, for that just type `scp MyExport.zip ubuntu@my.server.ip:/home/ubuntu/` 
